@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小小助手 - 智能需求分析平台</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>小小助手</h1>
+            </div>
+            <div class="header-actions">
+                <div class="user-info" id="userInfo">
+                    <span class="status-indicator online"></span>
+                    <span>系统在线</span>
+                </div>
+                <div class="auth-actions" id="authActions">
+                    <a href="login.html" class="btn btn-secondary">
+                        <i class="fas fa-sign-in-alt"></i> 登录
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2>小小助手</h2>
+                    <div class="chat-actions">
+                        <button id="clearChat" class="btn btn-secondary">
+                            <i class="fas fa-trash"></i> 清空
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chat-body" id="chatBody">
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <p>您好！我是小小助手，专门分析您的需求并调动合适的模型为您提供回应。</p>
+                            <span class="message-time">刚刚</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-container">
+                    <div class="input-tabs">
+                        <button class="tab-btn active" data-tab="text">
+                            <i class="fas fa-comment-dots"></i> 文字
+                        </button>
+                        <button class="tab-btn" data-tab="voice">
+                            <i class="fas fa-microphone-alt"></i> 语音
+                        </button>
+                        <button class="tab-btn" data-tab="image">
+                            <i class="fas fa-image"></i> 图片
+                        </button>
+                    </div>
+
+                    <div class="tab-content active" id="text-tab">
+                        <textarea id="textInput" placeholder="请输入您的问题..."></textarea>
+                    </div>
+
+                    <div class="tab-content" id="voice-tab">
+                        <div class="voice-recorder">
+                            <button id="startRecord" class="btn btn-primary">
+                                <i class="fas fa-circle"></i> 开始录音
+                            </button>
+                            <button id="stopRecord" class="btn btn-danger" disabled>
+                                <i class="fas fa-stop"></i> 停止录音
+                            </button>
+                            <div id="recordingStatus" class="recording-status">
+                                点击开始录音
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="image-tab">
+                        <div class="image-upload">
+                            <input type="file" id="imageInput" accept="image/*">
+                            <label for="imageInput" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> 选择图片
+                            </label>
+                            <div id="imagePreview" class="image-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="input-actions">
+                        <button id="sendMessage" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> 发送
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <h3>系统状态</h3>
+                    <div class="status-card">
+                        <div class="status-item">
+                            <span>小小助手</span>
+                            <span class="status-indicator online" id="agentStatus"></span>
+                        </div>
+                        <div class="status-item">
+                            <span>转接智能体</span>
+                            <span class="status-indicator online" id="transferStatus"></span>
+                        </div>
+                        <div class="status-item">
+                            <span>协调器</span>
+                            <span class="status-indicator online" id="coordinatorStatus"></span>
+                        </div>
+                        <div class="status-item">
+                            <span>DeepSeek模型</span>
+                            <span class="status-indicator online" id="deepseekStatus"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section" id="toolConfigSection" style="display: none;">
+                    <h3>工具调用配置</h3>
+                    <div class="tool-card">
+                        <button id="addToolBtn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> 添加工具
+                        </button>
+                        <div id="toolList" class="tool-list">
+                            <!-- 工具列表将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section" id="adminConfigSection" style="display: none;">
+                    <h3>管理员配置</h3>
+                    <div class="config-card">
+                        <h4>DeepSeek配置</h4>
+                        <div class="form-group">
+                            <label for="deepseekApiKey">API密钥</label>
+                            <input type="text" id="deepseekApiKey" placeholder="请输入DeepSeek API密钥">
+                        </div>
+                        <div class="form-group">
+                            <label for="deepseekBaseUrl">API地址</label>
+                            <input type="text" id="deepseekBaseUrl" placeholder="https://api.deepseek.com">
+                        </div>
+                        <button id="saveDeepSeekConfig" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存配置
+                        </button>
+                        <button id="testDeepSeekConnection" class="btn btn-secondary">
+                            <i class="fas fa-plug"></i> 测试连接
+                        </button>
+                        <button id="deleteDeepSeekConfig" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> 删除配置
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>最近对话</h3>
+                    <div class="recent-chats" id="recentChats">
+                        <p class="no-chats">暂无对话记录</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>需求类型</h3>
+                    <div class="quick-actions">
+                        <button class="btn btn-secondary quick-action">
+                            <i class="fas fa-question-circle"></i> 一般咨询
+                        </button>
+                        <button class="btn btn-secondary quick-action">
+                            <i class="fas fa-lightbulb"></i> 创意生成
+                        </button>
+                        <button class="btn btn-secondary quick-action">
+                            <i class="fas fa-search"></i> 信息查询
+                        </button>
+                        <button class="btn btn-secondary quick-action">
+                            <i class="fas fa-brain"></i> 智能分析
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2026 小小助手 | 智能需求分析平台 | 版本 1.0.0</p>
+        </footer>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>处理中...</p>
+        </div>
+    </div>
+
+    <!-- 工具配置模态框 -->
+    <div class="modal" id="toolModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">添加工具</h3>
+                <button class="close-modal" onclick="closeToolModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="toolName">工具名称</label>
+                    <input type="text" id="toolName" placeholder="请输入工具名称">
+                </div>
+                <div class="form-group">
+                    <label for="toolType">工具类型</label>
+                    <select id="toolType">
+                        <option value="api">API调用</option>
+                        <option value="model">模型调用</option>
+                        <option value="service">服务调用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="toolApiUrl">API地址</label>
+                    <input type="text" id="toolApiUrl" placeholder="请输入API地址">
+                </div>
+                <div class="form-group">
+                    <label for="toolApiKey">API密钥</label>
+                    <input type="text" id="toolApiKey" placeholder="请输入API密钥">
+                </div>
+                <div class="form-group">
+                    <label for="toolDescription">工具描述</label>
+                    <input type="text" id="toolDescription" placeholder="请输入工具描述">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeToolModal()">取消</button>
+                <button class="btn btn-primary" onclick="saveTool()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
