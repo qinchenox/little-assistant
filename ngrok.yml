@@ -1,0 +1,9 @@
+version: 2
+
+authtoken: 39DNTVcMnhKAYPuGLi1NoLxa6fZ_6aBvHEDL4kgGLuGh1Xc5V
+
+tunnels:
+  xiao-xiao-assistant:
+    addr: 3000
+    proto: http
+    inspect: true

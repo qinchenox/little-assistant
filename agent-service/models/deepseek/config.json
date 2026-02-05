@@ -1,5 +1,6 @@
 {
-  "apiKey": "sk-1a9f7c3642e34f5688f4ec040333a368",
-  "baseUrl": "https://api.deepseek.com",
-  "model": "deepseek-chat"
+  "apiKey": "sk-53cf4fc393f046d09e11c7791d08abb1",
+  "baseUrl": "https://ark.cn-beijing.aliyuncs.com/api/v3",
+  "model": "ep-20260205173602-n85jv",
+  "prompt": "你是一个专业的需求分析助手，需要分析用户的需求并提供准确的回应。回应要简洁明了，避免使用不必要的符号。"
 }

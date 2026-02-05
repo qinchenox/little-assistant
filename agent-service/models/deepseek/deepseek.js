@@ -3,11 +3,12 @@ const fs = require('fs');
 const path = require('path');
 
 class DeepSeekAgent {
-  constructor(apiKey, baseUrl = 'https://api.deepseek.com') {
+  constructor(apiKey, baseUrl = 'https://api.deepseek.com/v1') {
     this.configPath = path.join(__dirname, 'config.json');
     this.apiKey = apiKey;
     this.baseUrl = baseUrl;
     this.model = 'deepseek-chat';
+    this.prompt = '你是一个专业的需求分析助手，需要分析用户的需求并提供准确的回应。回应要简洁明了，避免使用不必要的符号。';
     this.loadConfig();
   }
 
@@ -20,7 +21,7 @@ class DeepSeekAgent {
         messages: [
           {
             role: 'system',
-            content: '你是一个专业的需求分析助手，需要分析用户的需求并提供准确的回应。'
+            content: this.prompt
           },
           {
             role: 'user',
@@ -46,7 +47,15 @@ class DeepSeekAgent {
 
   async callApi(payload) {
     return new Promise((resolve, reject) => {
-      const data = JSON.stringify(payload);
+      // 适配阿里云百炼API格式
+      const alibabaPayload = {
+        model: this.model,
+        messages: payload.messages,
+        temperature: payload.temperature || 0.7,
+        max_tokens: payload.max_tokens || 1024
+      };
+      
+      const data = JSON.stringify(alibabaPayload);
       const url = new URL('/chat/completions', this.baseUrl);
       
       const options = {
@@ -70,7 +79,9 @@ class DeepSeekAgent {
         res.on('end', () => {
           if (res.statusCode === 200) {
             try {
-              resolve(JSON.parse(responseData));
+              const response = JSON.parse(responseData);
+              // 确保返回格式与DeepSeek一致
+              resolve(response);
             } catch (error) {
               reject(new Error('Invalid JSON response'));
             }
@@ -97,7 +108,9 @@ class DeepSeekAgent {
     return {
       status: this.validateApiKey() ? 'ready' : 'not_configured',
       model: this.model,
-      baseUrl: this.baseUrl
+      baseUrl: this.baseUrl,
+      apiKey: this.apiKey,
+      prompt: this.prompt
     };
   }
 
@@ -111,6 +124,9 @@ class DeepSeekAgent {
     if (config.model) {
       this.model = config.model;
     }
+    if (config.prompt) {
+      this.prompt = config.prompt;
+    }
     this.saveConfig();
   }
 
@@ -119,7 +135,8 @@ class DeepSeekAgent {
       const config = {
         apiKey: this.apiKey,
         baseUrl: this.baseUrl,
-        model: this.model
+        model: this.model,
+        prompt: this.prompt
       };
       fs.writeFileSync(this.configPath, JSON.stringify(config, null, 2));
       console.log('DeepSeek config saved successfully');
@@ -141,6 +158,9 @@ class DeepSeekAgent {
         if (config.model) {
           this.model = config.model;
         }
+        if (config.prompt) {
+          this.prompt = config.prompt;
+        }
         console.log('DeepSeek config loaded successfully');
       }
     } catch (error) {
@@ -153,7 +173,7 @@ class DeepSeekAgent {
       if (fs.existsSync(this.configPath)) {
         fs.unlinkSync(this.configPath);
         this.apiKey = '';
-        this.baseUrl = 'https://api.deepseek.com';
+        this.baseUrl = 'https://api.deepseek.com/v1';
         this.model = 'deepseek-chat';
         console.log('DeepSeek config deleted successfully');
         return true;

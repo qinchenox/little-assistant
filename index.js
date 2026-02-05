@@ -5,11 +5,13 @@ const agentRoutes = require('./agent-service/api/routes');
 const transferRoutes = require('./transfer-agent/api/routes');
 const coordinatorRoutes = require('./coordinator/api/routes');
 const authRoutes = require('./auth-service/api/routes');
+const memoryRoutes = require('./memory-service/api/routes');
 const { authenticateToken, authorizeAdmin } = require('./auth-service/utils/middleware');
 const XiaoXiaoAssistant = require('./agent-service/core/agent');
 const TransferAgent = require('./transfer-agent/core/transfer');
 const Coordinator = require('./coordinator/core/coordinator');
 const AuthService = require('./auth-service/core/auth');
+const MemoryService = require('./memory-service/core/memory');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -23,12 +25,14 @@ const coordinator = new Coordinator();
 const xiaoXiaoAgent = new XiaoXiaoAssistant();
 const transferAgent = new TransferAgent();
 const authService = new AuthService();
+const memoryService = new MemoryService();
 
 xiaoXiaoAgent.setCoordinator(coordinator);
 
 coordinator.registerAgent('xiaoxiao-agent-1', 'xiaoxiao', xiaoXiaoAgent);
 coordinator.registerAgent('transfer-agent-1', 'transfer', transferAgent);
 coordinator.registerAgent('auth-service-1', 'auth', authService);
+coordinator.registerAgent('memory-service-1', 'memory', memoryService);
 
 coordinator.startMonitoring();
 
@@ -36,6 +40,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/transfer', authenticateToken, transferRoutes);
 app.use('/api/coordinator', authenticateToken, coordinatorRoutes);
+app.use('/api/memory', memoryRoutes);
 
 app.get('/', (req, res) => {
   res.json({
@@ -45,7 +50,8 @@ app.get('/', (req, res) => {
     endpoints: {
       agent: '/api/agent',
       transfer: '/api/transfer',
-      coordinator: '/api/coordinator'
+      coordinator: '/api/coordinator',
+      memory: '/api/memory'
     },
     timestamp: new Date().toISOString()
   });

@@ -11,9 +11,9 @@
     <div class="container">
         <header class="header">
             <div class="logo">
-                <i class="fas fa-robot"></i>
-                <h1>小小助手</h1>
-            </div>
+                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=TFT%20little%20legend%20fox%20icon%2C%20cute%20cartoon%20style%2C%20shiny%20golden%20color%2C%20white%20background%2C%20Teamfight%20Tactics%20little%20hero%2C%20adorable%20fox%20character%2C%20TFT%20game%20style&image_size=square" alt="小小英雄狐狸图标" style="width: 32px; height: 32px;">
+                    <h1>小小助手</h1>
+                </div>
             <div class="header-actions">
                 <div class="user-info" id="userInfo">
                     <span class="status-indicator online"></span>
@@ -41,7 +41,13 @@
                 <div class="chat-body" id="chatBody">
                     <div class="message bot-message">
                         <div class="message-content">
-                            <p>您好！我是小小助手，专门分析您的需求并调动合适的模型为您提供回应。</p>
+                            <p>您好！我是小小助手，专门分析您的需求并使用Deep模型为您提供回应。</p>
+                            <p>我可以帮助您：</p>
+                            <ul>
+                                <li>分析您的需求并提供专业回应</li>
+                                <li>调用各种工具和API为您服务</li>
+                                <li>处理文字、语音和图片输入</li>
+                            </ul>
                             <span class="message-time">刚刚</span>
                         </div>
                     </div>
@@ -57,6 +63,9 @@
                         </button>
                         <button class="tab-btn" data-tab="image">
                             <i class="fas fa-image"></i> 图片
+                        </button>
+                        <button class="tab-btn" data-tab="file">
+                            <i class="fas fa-file"></i> 文件
                         </button>
                     </div>
 
@@ -85,6 +94,16 @@
                                 <i class="fas fa-upload"></i> 选择图片
                             </label>
                             <div id="imagePreview" class="image-preview"></div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="file-tab">
+                        <div class="file-upload">
+                            <input type="file" id="fileInput" accept=".doc,.docx,.ppt,.pptx,.mp3,.wav,.mp4,.avi,.mov">
+                            <label for="fileInput" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> 选择文件
+                            </label>
+                            <div id="filePreview" class="file-preview"></div>
                         </div>
                     </div>
 
@@ -143,6 +162,10 @@
                             <label for="deepseekBaseUrl">API地址</label>
                             <input type="text" id="deepseekBaseUrl" placeholder="https://api.deepseek.com">
                         </div>
+                        <div class="form-group">
+                            <label for="agentPrompt">智能体提示词</label>
+                            <textarea id="agentPrompt" placeholder="请输入智能体提示词，例如：你是一个专业的需求分析助手，需要分析用户的需求并提供准确的回应。回应要简洁明了，避免使用不必要的符号。"></textarea>
+                        </div>
                         <button id="saveDeepSeekConfig" class="btn btn-primary">
                             <i class="fas fa-save"></i> 保存配置
                         </button>
@@ -152,6 +175,54 @@
                         <button id="deleteDeepSeekConfig" class="btn btn-danger">
                             <i class="fas fa-trash"></i> 删除配置
                         </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section" id="memoryManagementSection" style="display: none;">
+                    <h3>记忆库管理</h3>
+                    <div class="config-card">
+                        <h4>记忆库状态</h4>
+                        <div class="status-grid">
+                            <div class="status-item">
+                                <span class="status-label">对话总数</span>
+                                <span class="status-value" id="memoryTotalConversations">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">反馈总数</span>
+                                <span class="status-value" id="memoryTotalFeedbacks">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">改进建议</span>
+                                <span class="status-value" id="memoryTotalImprovements">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">知识条目</span>
+                                <span class="status-value" id="memoryTotalKnowledge">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">平均评分</span>
+                                <span class="status-value" id="memoryAverageRating">0.0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">改进率</span>
+                                <span class="status-value" id="memoryImprovementRate">0%</span>
+                            </div>
+                        </div>
+                        <button id="refreshMemoryStatus" class="btn btn-secondary">
+                            <i class="fas fa-sync"></i> 刷新状态
+                        </button>
+                        <button id="generateImprovementReport" class="btn btn-primary">
+                            <i class="fas fa-file-alt"></i> 生成改进报告
+                        </button>
+                        <button id="cleanupMemoryData" class="btn btn-danger">
+                            <i class="fas fa-broom"></i> 清理旧数据
+                        </button>
+                    </div>
+                    <div class="config-card" style="margin-top: 20px;">
+                        <h4>最近反馈</h4>
+                        <div class="feedback-list" id="recentFeedbacks">
+                            <p class="no-data">暂无反馈数据</p>
+                        </div>
                     </div>
                 </div>
 
@@ -212,6 +283,10 @@
                         <option value="api">API调用</option>
                         <option value="model">模型调用</option>
                         <option value="service">服务调用</option>
+                        <option value="video">视频制作工具</option>
+                        <option value="workflow">工作流程工具</option>
+                        <option value="asset">资产管理工具</option>
+                        <option value="quality">质量保证工具</option>
                     </select>
                 </div>
                 <div class="form-group">

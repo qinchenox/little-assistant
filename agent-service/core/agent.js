@@ -18,11 +18,17 @@ class XiaoXiaoAssistant {
       const processedInput = await this.processInputData(input);
       const analysis = await this.analyzeRequest(processedInput);
       
-      // 使用DeepSeek处理文本输入
-      if (processedInput.type === 'text' && this.deepseekAgent.validateApiKey()) {
+      // 当useDeepModel参数为true时，强制使用DeepSeek处理
+      if (input.useDeepModel || (processedInput.type === 'text' && this.deepseekAgent.validateApiKey())) {
         try {
-          const deepseekResult = await this.deepseekAgent.processText(processedInput.content);
+          const deepseekResult = await this.deepseekAgent.processText(processedInput.content || '请分析我的需求');
           analysis.deepseekResponse = deepseekResult;
+          return {
+            success: true,
+            content: deepseekResult.content,
+            model: 'deepseek',
+            analysis: analysis
+          };
         } catch (deepseekError) {
           console.warn('DeepSeek processing failed, falling back to transfer:', deepseekError);
         }
@@ -44,19 +50,37 @@ class XiaoXiaoAssistant {
   }
 
   async processInputData(input) {
-    switch (input.type) {
-      case 'text':
-        return {
-          type: 'text',
-          content: input.content,
-          processed: true
-        };
-      case 'voice':
-        return await this.processVoiceInput(input.content);
-      case 'image':
-        return await this.processImageInput(input.content);
-      default:
-        throw new Error('Unsupported input type');
+    if (input.text) {
+      return {
+        type: 'text',
+        content: input.text,
+        processed: true
+      };
+    } else if (input.voice) {
+      return await this.processVoiceInput(input.voice);
+    } else if (input.image) {
+      return await this.processImageInput(input.image);
+    } else if (input.file) {
+      return await this.processFileInput(input.file);
+    } else if (input.type) {
+      switch (input.type) {
+        case 'text':
+          return {
+            type: 'text',
+            content: input.content,
+            processed: true
+          };
+        case 'voice':
+          return await this.processVoiceInput(input.content);
+        case 'image':
+          return await this.processImageInput(input.content);
+        case 'file':
+          return await this.processFileInput(input);
+        default:
+          throw new Error('Unsupported input type');
+      }
+    } else {
+      throw new Error('No input data provided');
     }
   }
 
@@ -107,6 +131,49 @@ class XiaoXiaoAssistant {
       return '模拟图片文字提取结果';
     } catch (error) {
       throw new Error('图片文字提取失败');
+    }
+  }
+
+  async processFileInput(fileData) {
+    try {
+      console.log('Processing file input...');
+      const fileName = fileData.filename || 'unknown_file';
+      const fileType = fileData.mimetype || 'application/octet-stream';
+      
+      console.log(`File received: ${fileName}, Type: ${fileType}`);
+      
+      // 根据文件类型进行不同的处理
+      let processedContent = `文件处理结果：\n`;
+      processedContent += `文件名：${fileName}\n`;
+      processedContent += `文件类型：${fileType}\n`;
+      
+      // 模拟文件内容提取
+      if (fileType.includes('word') || fileType.includes('doc')) {
+        processedContent += `文件类型：Word文档\n`;
+        processedContent += `处理方式：提取文档内容并分析`;
+      } else if (fileType.includes('powerpoint') || fileType.includes('ppt')) {
+        processedContent += `文件类型：PowerPoint演示文稿\n`;
+        processedContent += `处理方式：提取幻灯片内容并分析`;
+      } else if (fileType.includes('audio')) {
+        processedContent += `文件类型：音频文件\n`;
+        processedContent += `处理方式：转换为文本并分析`;
+      } else if (fileType.includes('video')) {
+        processedContent += `文件类型：视频文件\n`;
+        processedContent += `处理方式：提取关键帧并分析`;
+      } else {
+        processedContent += `文件类型：其他文件\n`;
+        processedContent += `处理方式：分析文件结构并提取信息`;
+      }
+      
+      return {
+        type: 'file',
+        original: fileData,
+        content: processedContent,
+        processed: true
+      };
+    } catch (error) {
+      console.error('Error processing file input:', error);
+      throw new Error('文件处理失败');
     }
   }
 

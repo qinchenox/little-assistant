@@ -11,7 +11,8 @@ const agent = new XiaoXiaoAssistant();
 
 router.post('/process', upload.fields([
   { name: 'audio', maxCount: 1 },
-  { name: 'image', maxCount: 1 }
+  { name: 'image', maxCount: 1 },
+  { name: 'file', maxCount: 1 }
 ]), async (req, res) => {
   try {
     let inputData;
@@ -31,10 +32,17 @@ router.post('/process', upload.fields([
         type: 'image',
         content: req.files.image[0].buffer
       };
+    } else if (req.files && req.files.file) {
+      inputData = {
+        type: 'file',
+        content: req.files.file[0].buffer,
+        filename: req.files.file[0].originalname,
+        mimetype: req.files.file[0].mimetype
+      };
     } else {
       return res.status(400).json({
         success: false,
-        message: '请提供文字、语音或图片输入'
+        message: '请提供文字、语音、图片或文件输入'
       });
     }
 

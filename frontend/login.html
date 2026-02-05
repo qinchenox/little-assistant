@@ -130,7 +130,7 @@
         <div class="login-card">
             <div class="login-header">
                 <div class="logo">
-                    <i class="fas fa-robot"></i>
+                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=TFT%20little%20legend%20fox%20icon%2C%20cute%20cartoon%20style%2C%20shiny%20golden%20color%2C%20white%20background%2C%20Teamfight%20Tactics%20little%20hero%2C%20adorable%20fox%20character%2C%20TFT%20game%20style&image_size=square" alt="小小英雄狐狸图标" style="width: 32px; height: 32px;">
                     <h1>小小助手</h1>
                 </div>
                 <p>智能需求分析平台</p>
@@ -184,7 +184,7 @@
                 messageDiv.innerHTML = '';
 
                 try {
-                    const response = await fetch('http://localhost:3000/api/auth/login', {
+                    const response = await fetch('/api/auth/login', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
